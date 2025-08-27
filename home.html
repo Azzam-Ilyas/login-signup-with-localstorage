@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Home</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="shortcut icon"  href="./favicon_bria.png" type="image/x-icon">
+
+</head>
+<body>
+  <div>
+    <h2>Welcome, <span id="welcomeName"></span></h2>
+    <button id="logoutBtn" type="button">Logout</button>
+  </div>
+
+ 
+
+  <div>
+    <h3>Create Blog</h3>
+    <input id="title" placeholder="Title" />
+    <br />
+    <textarea id="content" placeholder="Write your blog..." rows="5" cols="40"></textarea>
+    <br />
+    <button id="publishBtn" type="button">Publish</button>
+  </div>
+
+  
+
+  <div>
+    <h3>Your Blogs</h3>
+    <div id="posts"></div>
+  </div>
+
+  <script>
+    let userEmail = "";
+    const $ = (s) => document.querySelector(s);
+
+    const postsKey = () => `posts_${userEmail}`;
+    const getPosts = () => JSON.parse(localStorage.getItem(postsKey()) || "[]");
+    const setPosts = (posts) => localStorage.setItem(postsKey(), JSON.stringify(posts));
+
+    const renderPosts = () => {
+      const box = $("#posts");
+      const posts = getPosts();
+
+      if (!posts.length) {
+        box.innerHTML = "<p>No posts yet.</p>";
+        return;
+      }
+
+      box.innerHTML = "";
+      posts.forEach((p) => {
+        const wrap = document.createElement("div");
+        const h = document.createElement("h4");
+        const c = document.createElement("p");
+        const del = document.createElement("button");
+
+        h.textContent = p.title;
+        c.textContent = p.content;
+        del.textContent = "Delete";
+        del.addEventListener("click", () => {
+          setPosts(getPosts().filter((x) => x.id !== p.id));
+          renderPosts();
+        });
+
+        wrap.append(h, c, del);
+        box.appendChild(wrap);
+      });
+    };
+
+    const addPost = () => {
+      const title = $("#title").value.trim();
+      const content = $("#content").value.trim();
+      if (!title || !content) return alert("Please enter title and content.");
+
+      setPosts([...getPosts(), { id: Date.now(), title, content }]);
+      $("#title").value = "";
+      $("#content").value = "";
+      renderPosts();
+    };
+
+    const logout = () => {
+      localStorage.removeItem("currentUser");
+      location.href = "login.html";
+    };
+
+    const init = () => {
+      try {
+        const cu = JSON.parse(localStorage.getItem("currentUser") || "null");
+        const user = cu?.validUser;
+        if (!user) throw new Error("No user");
+
+        userEmail = user.email;
+        $("#welcomeName").textContent = user.fullname || user.email;
+        renderPosts();
+      } catch {
+        location.href = "login.html";
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      init();
+      $("#publishBtn").addEventListener("click", addPost);
+      $("#logoutBtn").addEventListener("click", logout);
+    });
+  </script>
+<style>
+    /* Base */
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: #dad9ab; /* soft tint from #d9d9ab */
+  color: #333;
+}
+
+h2, h3, h4 { margin: 0 0 8px; }
+body > div { max-width: 760px; margin: 0 auto; }
+
+hr {
+  border: 0;
+  border-top: 1px solid #d9d9ab;
+  margin: 20px auto;
+  max-width: 760px;
+}
+
+/* Top bar */
+body > div:first-of-type {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Inputs */
+input, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d9d9ab;
+  border-radius: 6px;
+  background: #fff;
+}
+
+#title, #content { margin-top: 8px; }
+#content { min-height: 120px; resize: vertical; }
+
+input:focus, textarea:focus, button:focus {
+  outline: 2px solid #d9d9ab;
+  outline-offset: 2px;
+}
+
+/* Buttons */
+button {
+  background: #aeaea3;
+  color: #222;
+  border: 1px solid #caca9e;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover { background: #caca9e; }
+#publishBtn { margin-top: 8px; }
+
+/* Posts */
+#posts {
+  display: grid;
+  gap: 10px;
+}
+
+#posts > div {
+  background: #dad9ab;
+  border: 1px solid #d9d9ab;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+#posts > div h4 { margin: 0 0 6px; }
+#posts > div p { margin: 0 0 8px; }
+
+#posts > div button {
+  background: #dad9ab;   /* lighter variant */
+  border-color: #d9d9ab;
+}
+
+#posts > p { color: #666; margin: 0; } /* "No posts yet." */
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>
